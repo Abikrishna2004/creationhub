@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abikrishna P | Expert Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    :root {
+        --bg-color: #050505;
+        --surface-color: rgba(20, 20, 20, 0.6);
+        --surface-border: rgba(255, 255, 255, 0.08);
+        --primary: #3b82f6; 
+        --accent: #8b5cf6;
+        --text-main: #ffffff;
+        --text-secondary: #a1a1aa;
+        --nav-height: 80px;
+        --max-width: 1200px;
+        --font-main: 'Inter', sans-serif;
+        --font-code: 'JetBrains Mono', monospace;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; cursor: none;  }
+    
+    html { scroll-behavior: smooth; }
+
+    body {
+        font-family: var(--font-main);
+        background-color: var(--bg-color);
+        color: var(--text-main);
+        line-height: 1.6;
+        overflow-x: hidden;
+        position: relative;
+    }
+
+    body::after {
+        content: "";
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 9999;
+    }
+
+    #bg-canvas {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        z-index: -1;
+    }
+
+    .cursor-dot,
+    .cursor-outline {
+        position: fixed;
+        top: 0; left: 0;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        z-index: 10000;
+        pointer-events: none;
+    }
+
+    .cursor-dot {
+        width: 8px; height: 8px;
+        background-color: var(--primary);
+    }
+
+    .cursor-outline {
+        width: 40px; height: 40px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        transition: width 0.2s, height 0.2s, background-color 0.2s;
+    }
+
+    body.hovering .cursor-outline {
+        width: 60px; height: 60px;
+        background-color: rgba(255, 255, 255, 0.05);
+        border-color: var(--primary);
+    }
+
+    .header {
+        position: fixed;
+        top: 25px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 90%;
+        max-width: 1000px;
+        height: 65px;
+        background: rgba(10, 10, 10, 0.6);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        z-index: 100;
+        border: 1px solid var(--surface-border);
+        border-radius: 50px;
+        transition: 0.3s;
+    }
+
+    .nav-container {
+        height: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 30px;
+    }
+
+    .logo {
+        font-weight: 800;
+        font-size: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #fff;
+        font-family: var(--font-code);
+    }
+    
+    .logo span { color: var(--primary); }
+
+    nav ul { display: flex; gap: 5px; }
+    
+    nav a {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+        padding: 8px 18px;
+        border-radius: 20px;
+        transition: 0.3s;
+    }
+    
+    nav a:hover, nav a.active { 
+        color: #fff; 
+        background: rgba(255,255,255,0.08);
+    }
+
+    .hero {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-top: 80px;
+        text-align: center;
+        perspective: 1000px;
+    }
+    
+    .hero-container {
+        max-width: 900px;
+        padding: 20px;
+        z-index: 2;
+    }
+
+    .profile-wrap {
+        width: 140px; height: 140px;
+        margin: 0 auto 35px;
+        border-radius: 50%;
+        padding: 5px;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        position: relative;
+    }
+    
+    .profile-wrap::before {
+        content: ''; position: absolute; inset: -5px; border-radius: 50%;
+        background: inherit; filter: blur(20px); opacity: 0.4; z-index: -1;
+    }
+
+    .profile-img {
+        width: 100%; height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid var(--bg-color);
+        background: #000;
+    }
+
+    .hero h1 {
+        font-size: 5rem;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 1.1;
+        margin-bottom: 20px;
+        background: linear-gradient(to bottom right, #fff 30%, #999);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .typewriter {
+        font-family: var(--font-code);
+        font-size: 1.5rem;
+        color: var(--primary);
+        min-height: 1.6em;
+        margin-bottom: 30px;
+        display: inline-flex;
+        align-items: center;
+    }
+    
+    .cursor-blink {
+        display: inline-block; width: 3px; height: 1.4rem;
+        background: var(--primary); margin-left: 8px;
+        animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .hero p {
+        font-size: 1.2rem;
+        color: var(--text-secondary);
+        margin-bottom: 40px;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+        font-weight: 300;
+    }
+
+    .btn {
+        padding: 16px 36px;
+        border-radius: 50px;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+    }
+
+    .btn-primary {
+        background: #fff;
+        color: #000;
+    }
+    
+    .btn-primary::before {
+        content: ''; position: absolute; top: 0; left: 0; width: 0%; height: 100%;
+        background: var(--primary); transition: 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        z-index: -1;
+    }
+    
+    .btn-primary:hover { color: #fff; }
+    .btn-primary:hover::before { width: 100%; }
+
+    .btn-secondary {
+        background: rgba(255,255,255,0.05);
+        color: #fff;
+        border: 1px solid var(--surface-border);
+        backdrop-filter: blur(10px);
+    }
+    .btn-secondary:hover {
+        border-color: #fff;
+        transform: translateY(-2px);
+    }
+
+    .section {
+        padding: 150px 20px;
+        max-width: var(--max-width);
+        margin: 0 auto;
+    }
+
+    .section-header {
+        margin-bottom: 80px;
+        text-align: center;
+    }
+
+    .section-header h2 {
+        font-size: 3rem;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        margin-bottom: 10px;
+    }
+    
+    .section-header p {
+        color: var(--primary);
+        font-family: var(--font-code);
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+    }
+
+    .grid-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 30px;
+        perspective: 1000px;
+    }
+
+    .card {
+        background: var(--surface-color);
+        border: 1px solid var(--surface-border);
+        border-radius: 24px;
+        padding: 40px;
+        position: relative;
+        transform-style: preserve-3d;
+        transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
+        transition: transform 0.1s ease-out; 
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .card-content {
+        transform: translateZ(20px); 
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+    }
+
+    .card::after {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        border-radius: 24px;
+        background: linear-gradient(125deg, rgba(255,255,255,0.1) 0%, transparent 40%, transparent 60%, rgba(255,255,255,0.05) 100%);
+        opacity: 0;
+        transition: opacity 0.3s;
+        pointer-events: none;
+    }
+    
+    .card:hover::after { opacity: 1; }
+    .card:hover { border-color: rgba(255,255,255,0.15); }
+
+    .project-icon-box {
+        width: 50px; height: 50px;
+        background: rgba(255,255,255,0.03);
+        border-radius: 14px;
+        display: flex; align-items: center; justify-content: center;
+        margin-bottom: 25px;
+        font-size: 1.4rem;
+        color: var(--primary);
+        border: 1px solid var(--surface-border);
+        box-shadow: 0 0 15px rgba(59, 130, 246, 0.1);
+    }
+
+    .project-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 12px;
+        letter-spacing: -0.01em;
+    }
+    
+    .project-desc {
+        font-size: 1rem;
+        color: var(--text-secondary);
+        margin-bottom: 30px;
+        line-height: 1.7;
+        flex-grow: 1;
+    }
+    
+    .project-link {
+        font-size: 0.95rem;
+        color: #fff;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: fit-content;
+        position: relative;
+    }
+    .project-link::after {
+        content: ''; position: absolute; bottom: -2px; left: 0; width: 100%; height: 1px;
+        background: var(--primary); transform: scaleX(0); transform-origin: right; transition: transform 0.3s;
+    }
+    .project-link:hover::after { transform: scaleX(1); transform-origin: left; }
+
+    .skill-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        justify-content: center;
+    }
+
+    .skill-chip {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid var(--surface-border);
+        padding: 15px 25px;
+        border-radius: 100px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: 0.3s;
+    }
+    
+    .skill-chip:hover {
+        background: rgba(255,255,255,0.08);
+        border-color: #fff;
+        transform: scale(1.05);
+    }
+    
+    .skill-chip i { font-size: 1.2rem; color: var(--text-secondary); }
+    .skill-chip:hover i { color: var(--primary); }
+    .skill-name { font-weight: 500; font-size: 0.95rem; }
+
+    .cert-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 20px;
+    }
+
+    .cert-card {
+        background: var(--surface-color);
+        border: 1px solid var(--surface-border);
+        border-radius: 16px;
+        padding: 25px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        transition: 0.3s;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .cert-card:hover {
+        background: rgba(255,255,255,0.05);
+        border-color: var(--primary);
+        transform: translateX(5px);
+    }
+
+    .cert-icon {
+        width: 50px; height: 50px;
+        background: rgba(59, 130, 246, 0.1);
+        color: var(--primary);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+
+    .cert-info h4 { font-size: 1.05rem; font-weight: 600; margin-bottom: 2px; }
+    .cert-info span { font-size: 0.85rem; color: var(--text-secondary); }
+
+    footer {
+        padding: 80px 0 40px;
+        text-align: center;
+        color: var(--text-secondary);
+        border-top: 1px solid var(--surface-border);
+        background: #000;
+    }
+
+    .socials {
+        display: flex;
+        justify-content: center;
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+
+    .social-btn {
+        width: 50px; height: 50px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.05);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.2rem;
+        transition: 0.3s;
+        border: 1px solid transparent;
+    }
+    
+    .social-btn:hover {
+        background: var(--primary);
+        color: #fff;
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+    }
+
+    @media (max-width: 768px) {
+        .hero h1 { font-size: 3rem; }
+        .header { width: 95%; top: 15px; }
+        .nav-container { padding: 0 15px; }
+        nav a { padding: 6px 12px; font-size: 0.8rem; }
+        .logo { display: none; }
+        nav { width: 100%; justify-content: center; }
+        .cursor-dot, .cursor-outline { display: none; } 
+        * { cursor: auto; }
+        .section { padding: 100px 20px; }
+        .card { transform: none !important; } 
+    }
+</style>
+</head>
+<body>
+
+<div class="cursor-dot" data-cursor-dot></div>
+<div class="cursor-outline" data-cursor-outline></div>
+
+
+<canvas id="bg-canvas"></canvas>
+
+<header class="header">
+    <div class="nav-container">
+        <a href="#" class="logo">Abi<span>krishna</span>_</a>
+        <nav>
+            <ul>
+                <li><a href="#about" class="hover-trigger">About</a></li>
+                <li><a href="#skills" class="hover-trigger">Skills</a></li>
+                <li><a href="#projects" class="hover-trigger">Projects</a></li>
+                <li><a href="#contact" class="hover-trigger">Contact</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="hero-container">
+        <div class="profile-wrap hover-trigger">
+            <img src="./Abikrishna_White_bg.jpg" onerror="this.src='https://ui-avatars.com/api/?name=Abikrishna+P&background=121212&color=fff&size=200&bold=true'" alt="Profile" class="profile-img">
+        </div>
+        <h1>Architecting<br>The Future.</h1>
+        <div class="typewriter">
+            I build <span id="type-text" style="margin-left: 10px; color: #fff;"></span><span class="cursor-blink"></span>
+        </div>
+        <p>Expert Full Stack Engineering & Advanced Data Science solutions tailored for scale.</p>
+        <div class="cta-group">
+            <a href="#projects" class="btn btn-primary hover-trigger">View Work</a>
+            <a href="./resume_abikrishna_p.pdf" target="_blank" class="btn btn-secondary hover-trigger">Resume</a>
+        </div>
+    </div>
+</section>
+
+<section id="about" class="section">
+    <div class="section-header">
+        <p>01. Profile</p>
+        <h2>About Me</h2>
+    </div>
+    <div class="card" style="max-width: 800px; margin: 0 auto; text-align: center;">
+        <div class="card-content">
+            <p style="color: var(--text-secondary); font-size: 1.15rem; line-height: 1.9;">
+                I am a <strong>Computer Science Engineer</strong> operating at the intersection of complex algorithms and elegant user interfaces. Unlike traditional developers, I view code as a tool to unlock data-driven insights. 
+                <br><br>
+                With deep expertise in <strong>AI/ML</strong> and <strong>Modern Web Technologies</strong>, I engineer applications that are not just functional, but intelligent. Currently leveraging Python, React, and Flask to build the next generation of scalable web solutions.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section id="skills" class="section">
+    <div class="section-header">
+        <p>02. Expertise</p>
+        <h2>Technical Stack</h2>
+    </div>
+    <div class="skill-grid">
+        <div class="skill-chip hover-trigger"><i class="fab fa-python"></i><span class="skill-name">Python</span></div>
+        <div class="skill-chip hover-trigger"><i class="fas fa-brain"></i><span class="skill-name">Machine Learning</span></div>
+        <div class="skill-chip hover-trigger"><i class="fas fa-database"></i><span class="skill-name">Data Science</span></div>
+        <div class="skill-chip hover-trigger"><i class="fab fa-js"></i><span class="skill-name">JavaScript</span></div>
+        <div class="skill-chip hover-trigger"><i class="fab fa-react"></i><span class="skill-name">React.js</span></div>
+        <div class="skill-chip hover-trigger"><i class="fas fa-server"></i><span class="skill-name">Flask</span></div>
+        <div class="skill-chip hover-trigger"><i class="fab fa-git-alt"></i><span class="skill-name">Git</span></div>
+        <div class="skill-chip hover-trigger"><i class="fas fa-chart-bar"></i><span class="skill-name">Power BI</span></div>
+        <div class="skill-chip hover-trigger"><i class="fas fa-leaf"></i><span class="skill-name">MongoDB</span></div>
+        <div class="skill-chip hover-trigger"><i class="fas fa-terminal"></i><span class="skill-name">SQL</span></div>
+    </div>
+</section>
+
+<section id="projects" class="section">
+    <div class="section-header">
+        <p>03. Portfolio</p>
+        <h2>Featured Projects</h2>
+    </div>
+    <div class="grid-cards">
+        <div class="card tilt-card">
+            <div class="card-content">
+                <div class="project-icon-box"><i class="fas fa-robot"></i></div>
+                <div class="project-title">Autonomous Vehicle</div>
+                <p class="project-desc">
+                    An intelligent obstacle-avoiding vehicle powered by Arduino. Engineered robust sensor logic for real-time navigation.
+                    <br><span style="color: #fbbf24; font-size: 0.85rem; font-weight: 600; display: inline-block; margin-top: 10px;">★ 1st Prize Winner</span>
+                </p>
+                <a href="https://github.com/Abikrishna2004" target="_blank" class="project-link hover-trigger">View Source <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+        
+        <div class="card tilt-card">
+            <div class="card-content">
+                <div class="project-icon-box"><i class="fas fa-heartbeat"></i></div>
+                <div class="project-title">AI Disease Predictor</div>
+                <p class="project-desc">
+                    A Flask-based web application integrating Random Forest models to predict potential diseases based on user symptoms.
+                </p>
+                <a href="https://github.com/Abikrishna2004/Naan-Mudhalvan-Data-Science-" target="_blank" class="project-link hover-trigger">View Source <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+        
+        <div class="card tilt-card">
+            <div class="card-content">
+                <div class="project-icon-box"><i class="fas fa-shopping-bag"></i></div>
+                <div class="project-title">E-Commerce Platform</div>
+                <p class="project-desc">
+                    Full-stack storefront featuring secure authentication, dynamic cart management, and payment processing integration.
+                </p>
+                <a href="https://github.com/Abikrishna2004/CodeAlpha_Simple-E-commerce-Store-.git" target="_blank" class="project-link hover-trigger">View Source <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+
+        <div class="card tilt-card">
+            <div class="card-content">
+                <div class="project-icon-box"><i class="fas fa-fire"></i></div>
+                <div class="project-title">Avira</div>
+                <p class="project-desc">
+                    A dynamic web application deployed on Firebase providing a seamless, high-performance user experience.
+                </p>
+                <a href="https://avira-64d03.web.app/" target="_blank" class="project-link hover-trigger">Live Demo <i class="fas fa-external-link-alt"></i></a>
+            </div>
+        </div>
+
+        <div class="card tilt-card">
+            <div class="card-content">
+                <div class="project-icon-box"><i class="fas fa-search-dollar"></i></div>
+                <div class="project-title">CurioData</div>
+                <p class="project-desc">
+                    An interactive data platform hosted on Netlify designed to simplify information discovery.
+                </p>
+                <a href="https://curiodata.netlify.app/" target="_blank" class="project-link hover-trigger">Live Demo <i class="fas fa-external-link-alt"></i></a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="experience" class="section">
+    <div class="section-header">
+        <p>04. Career</p>
+        <h2>Experience</h2>
+    </div>
+    <div class="grid-cards">
+        <div class="card tilt-card">
+            <div class="card-content">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                    <h3 style="font-size: 1.3rem;">Data Science Intern</h3>
+                    <span style="font-size: 0.8rem; background: rgba(59, 130, 246, 0.1); color: var(--primary); padding: 5px 12px; border-radius: 20px;">Present</span>
+                </div>
+                <h4 style="color: #fff; margin-bottom: 5px;">Istudio, Coimbatore</h4>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">Jun 2025 – Present</p>
+                <p class="project-desc" style="margin-top: 20px;">
+                    Optimizing business logic by cleaning large datasets and building predictive models.
+                </p>
+            </div>
+        </div>
+        <div class="card tilt-card">
+            <div class="card-content">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                    <h3 style="font-size: 1.3rem;">Data Science Intern</h3>
+                    <span style="font-size: 0.8rem; background: rgba(255, 255, 255, 0.05); color: var(--text-secondary); padding: 5px 12px; border-radius: 20px;">Completed</span>
+                </div>
+                <h4 style="color: #fff; margin-bottom: 5px;">PTEX, Tirupur</h4>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">Jul 2025</p>
+                <p class="project-desc" style="margin-top: 20px;">
+                    Performed statistical analysis and data visualization to support decision-making.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="certifications" class="section">
+    <div class="section-header">
+        <p>05. Credentials</p>
+        <h2>Certifications</h2>
+    </div>
+    <div class="cert-grid">
+        <a href="https://drive.google.com/file/d/1cqbEvtSlajpN-imlrYh6lfGaB4cSgiDw/view" target="_blank" class="cert-card hover-trigger">
+            <div class="cert-icon"><i class="fas fa-layer-group"></i></div>
+            <div class="cert-info"><h4>Full Stack Dev</h4><span>Novitech</span></div>
+        </a>
+        <a href="https://drive.google.com/file/d/1JBlka1ccp6RD0liauZVD47_jJAZG6wcT/view" target="_blank" class="cert-card hover-trigger">
+            <div class="cert-icon"><i class="fas fa-chart-line"></i></div>
+            <div class="cert-info"><h4>Data Analytics</h4><span>Novitech</span></div>
+        </a>
+        <a href="https://drive.google.com/file/d/1AWIjGjpO68W8tRsn5lm29T0xVOPjqHi9/view" target="_blank" class="cert-card hover-trigger">
+            <div class="cert-icon"><i class="fas fa-chart-pie"></i></div>
+            <div class="cert-info"><h4>Power BI Mastery</h4><span>Novitech</span></div>
+        </a>
+        <a href="https://drive.google.com/file/d/18yxYSF51Rgu4jbNnUMa9b9ypFYLfxaXa/view" target="_blank" class="cert-card hover-trigger">
+            <div class="cert-icon"><i class="fab fa-linkedin"></i></div>
+            <div class="cert-info"><h4>Learning Python</h4><span>LinkedIn</span></div>
+        </a>
+        <a href="https://drive.google.com/file/d/181I0HB-JUn6NOFrbLPfWx0_zkUeIjVjW/view" target="_blank" class="cert-card hover-trigger">
+            <div class="cert-icon"><i class="fab fa-linkedin"></i></div>
+            <div class="cert-info"><h4>Data Analysis</h4><span>LinkedIn</span></div>
+        </a>
+        <a href="https://drive.google.com/file/d/1gLx9N6J2sEcZ4f0ErV1Y9r2lgsCsdUdI/view" target="_blank" class="cert-card hover-trigger">
+            <div class="cert-icon"><i class="fab fa-linkedin"></i></div>
+            <div class="cert-info"><h4>SQL Programming</h4><span>LinkedIn</span></div>
+        </a>
+         <a href="https://drive.google.com/file/d/1CmPod044pRoG2Bh64ljwUajPspNvwESa/view" target="_blank" class="cert-card hover-trigger">
+            <div class="cert-icon"><i class="fas fa-code"></i></div>
+            <div class="cert-info"><h4>HTML & CSS</h4><span>LetsUpgrade</span></div>
+        </a>
+        <a href="https://drive.google.com/file/d/10OmjcLfMeBrlpmWaE8bcx6fmt7aJChcu/view" target="_blank" class="cert-card hover-trigger">
+            <div class="cert-icon"><i class="fab fa-js-square"></i></div>
+            <div class="cert-info"><h4>JavaScript</h4><span>LetsUpgrade</span></div>
+        </a>
+        <a href="https://drive.google.com/file/d/15i2mCEyFuDs1teA0DURl0vqXuPmlvjXD/view" target="_blank" class="cert-card hover-trigger">
+            <div class="cert-icon"><i class="fas fa-terminal"></i></div>
+            <div class="cert-info"><h4>Prompt Eng.</h4><span>LetsUpgrade</span></div>
+        </a>
+    </div>
+</section>
+
+<section id="contact" class="section">
+    <div class="section-header">
+        <p>06. Contact</p>
+        <h2>Let's Connect</h2>
+    </div>
+    <div class="card" style="max-width: 600px; margin: 0 auto; text-align: center;">
+        <div class="card-content">
+            <h3 style="margin-bottom: 30px;">Find me on</h3>
+            <div class="socials">
+                <a href="https://www.linkedin.com/in/abikrishna-p-21195b304" target="_blank" class="social-btn hover-trigger"><i class="fab fa-linkedin-in"></i></a>
+                <a href="https://github.com/Abikrishna2004" target="_blank" class="social-btn hover-trigger"><i class="fab fa-github"></i></a>
+                <a href="https://www.instagram.com/compile.journey/#" target="_blank" class="social-btn hover-trigger"><i class="fab fa-instagram"></i></a>
+                <a href="mailto:abikrishna04edu@gmail.com" class="social-btn hover-trigger"><i class="fas fa-envelope"></i></a>
+            </div>
+            <div style="margin-top: 20px; font-family: var(--font-code); color: var(--text-secondary);">
+                +91 8838987033
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p>© 2025 Abikrishna P. Built with code & curiosity.</p>
+</footer>
+
+<script>
+    const cursorDot = document.querySelector("[data-cursor-dot]");
+    const cursorOutline = document.querySelector("[data-cursor-outline]");
+    
+    window.addEventListener("mousemove", function(e) {
+        const posX = e.clientX;
+        const posY = e.clientY;
+        
+        cursorDot.style.left = `${posX}px`;
+        cursorDot.style.top = `${posY}px`;
+        
+        cursorOutline.animate({
+            left: `${posX}px`,
+            top: `${posY}px`
+        }, { duration: 500, fill: "forwards" });
+    });
+
+    const hoverTriggers = document.querySelectorAll(".hover-trigger, a, button");
+    hoverTriggers.forEach(trigger => {
+        trigger.addEventListener("mouseenter", () => {
+            document.body.classList.add("hovering");
+        });
+        trigger.addEventListener("mouseleave", () => {
+            document.body.classList.remove("hovering");
+        });
+    });
+
+    const cards = document.querySelectorAll('.tilt-card');
+    
+    cards.forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            
+            const rotateX = ((y - centerY) / centerY) * -5; 
+            const rotateY = ((x - centerX) / centerX) * 5;
+
+            card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+        });
+        
+        card.addEventListener('mouseleave', () => {
+            card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)`;
+        });
+    });
+
+    const typeText = document.getElementById("type-text");
+    const roles = ["Intelligent Systems", "Scalable Web Apps", "Data Pipelines", "AI Solutions"];
+    let roleIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+    
+    function typeWriter() {
+        const currentRole = roles[roleIndex];
+        
+        if (isDeleting) {
+            typeText.textContent = currentRole.substring(0, charIndex - 1);
+            charIndex--;
+        } else {
+            typeText.textContent = currentRole.substring(0, charIndex + 1);
+            charIndex++;
+        }
+        
+        let typeSpeed = isDeleting ? 50 : 100;
+        
+        if (!isDeleting && charIndex === currentRole.length) {
+            typeSpeed = 2000; 
+            isDeleting = true;
+        } else if (isDeleting && charIndex === 0) {
+            isDeleting = false;
+            roleIndex = (roleIndex + 1) % roles.length;
+            typeSpeed = 500;
+        }
+        
+        setTimeout(typeWriter, typeSpeed);
+    }
+    typeWriter();
+
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let particlesArray;
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let mouse = { x: null, y: null, radius: (canvas.height/80) * (canvas.width/80) };
+
+    window.addEventListener('mousemove', (event) => {
+        mouse.x = event.x;
+        mouse.y = event.y;
+    });
+
+    class Particle {
+        constructor(x, y, directionX, directionY, size, color) {
+            this.x = x; this.y = y;
+            this.directionX = directionX; this.directionY = directionY;
+            this.size = size; this.color = color;
+        }
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+            ctx.fillStyle = '#3b82f6'; 
+            ctx.fill();
+        }
+        update() {
+            if (this.x > canvas.width || this.x < 0) this.directionX = -this.directionX;
+            if (this.y > canvas.height || this.y < 0) this.directionY = -this.directionY;
+
+            let dx = mouse.x - this.x;
+            let dy = mouse.y - this.y;
+            let distance = Math.sqrt(dx*dx + dy*dy);
+            if (distance < mouse.radius + this.size) {
+                if (mouse.x < this.x && this.x < canvas.width - this.size * 10) this.x += 3;
+                if (mouse.x > this.x && this.x > this.size * 10) this.x -= 3;
+                if (mouse.y < this.y && this.y < canvas.height - this.size * 10) this.y += 3;
+                if (mouse.y > this.y && this.y > this.size * 10) this.y -= 3;
+            }
+            this.x += this.directionX;
+            this.y += this.directionY;
+            this.draw();
+        }
+    }
+
+    function init() {
+        particlesArray = [];
+        let numberOfParticles = (canvas.height * canvas.width) / 15000; 
+        for (let i = 0; i < numberOfParticles; i++) {
+            let size = (Math.random() * 2) + 1;
+            let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+            let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+            let directionX = (Math.random() * 0.4) - 0.2;
+            let directionY = (Math.random() * 0.4) - 0.2;
+            let color = '#fff';
+            particlesArray.push(new Particle(x, y, directionX, directionY, size, color));
+        }
+    }
+
+    function animate() {
+        requestAnimationFrame(animate);
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        
+        for (let i = 0; i < particlesArray.length; i++) {
+            particlesArray[i].update();
+        }
+        connect();
+    }
+
+    function connect() {
+        let opacityValue = 1;
+        for (let a = 0; a < particlesArray.length; a++) {
+            for (let b = a; b < particlesArray.length; b++) {
+                let distance = ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x)) + 
+                               ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
+                if (distance < (canvas.width/7) * (canvas.height/7)) {
+                    opacityValue = 1 - (distance/20000);
+                    ctx.strokeStyle = 'rgba(59, 130, 246,' + opacityValue * 0.15 + ')';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                    ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                    ctx.stroke();
+                }
+            }
+        }
+    }
+
+    window.addEventListener('resize', () => {
+        canvas.width = innerWidth;
+        canvas.height = innerHeight;
+        mouse.radius = (canvas.height/80) * (canvas.width/80);
+        init();
+    });
+
+    init();
+    animate();
+
+</script>
+</body>
+</html>
